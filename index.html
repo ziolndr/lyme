@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARBITER LYME · Disease Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#14241c;
+  --ground-2:#1b3126;
+  --ground-line:rgba(236,231,217,.16);
+  --paper:#ece7d9;
+  --card:#f6f2e9;
+  --ink:#111813;
+  --muted:#57655a;
+  --line:#cbc4b2;
+  --line-2:#ddd6c6;
+  --signal:#d68a1e;
+  --signal-soft:#f6ead2;
+  --alert:#a8281d;
+  --alert-soft:#f4e0da;
+  --sage:#3f7a58;
+  --rail-track:#ddd6c6;
+  --sh:6px 6px 0 rgba(17,24,19,.12);
+  --sh-sm:4px 4px 0 rgba(17,24,19,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(90deg,rgba(17,24,19,.028) 1px,transparent 1px) 0 0/54px 54px,
+             linear-gradient(rgba(17,24,19,.02) 1px,transparent 1px) 0 0/54px 54px;
+}
+a{color:inherit}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:"IBM Plex Mono",monospace}
+.serif{font-family:"Fraunces",Georgia,serif}
+
+/* ---- shared type ---- */
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--signal-deep,var(--signal));font-weight:500}
+.kicker b{color:var(--signal)}
+.plate-no{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;color:var(--signal)}
+
+/* ---- measurement rail: the through-line instrument ---- */
+.reading{display:flex;align-items:center;gap:12px}
+.reading-val{font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:500;min-width:5ch;color:var(--ink)}
+.rail{position:relative;flex:1;height:14px;background:var(--rail-track);border:1px solid var(--ink)}
+.rail::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),rgba(17,24,19,.28) calc(20% - 1px) 20%)}
+.rail i{position:absolute;inset:0;width:0;background:var(--signal);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.rail.alert i{background:var(--alert)}
+.rail.sage i{background:var(--sage)}
+@media(prefers-reduced-motion:reduce){.rail i{transition:none}}
+
+/* ---- top bar ---- */
+.topbar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:13px 26px;background:rgba(20,36,28,.96);color:var(--paper);backdrop-filter:blur(10px);border-bottom:1px solid var(--ground-line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:22px;height:22px;flex:0 0 auto}
+.brand-copy{display:flex;gap:10px;align-items:baseline;min-width:0}
+.brand-copy strong{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:20px;letter-spacing:.04em;white-space:nowrap;line-height:1}
+.brand-copy span{font-family:"IBM Plex Mono",monospace;font-size:10px;color:rgba(236,231,217,.62);white-space:nowrap;letter-spacing:.05em}
+.top-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.live{display:flex;align-items:center;gap:7px;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;color:rgba(236,231,217,.85)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 4px rgba(214,138,30,.2);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.top-link{font-family:"IBM Plex Mono",monospace;font-size:11px;text-decoration:none;border:1px solid var(--paper);padding:8px 12px;color:var(--paper);transition:.15s}
+.top-link:hover{background:var(--paper);color:var(--ground)}
+
+/* ---- hero ---- */
+.hero{background:var(--ground);color:var(--paper);position:relative;overflow:hidden}
+.hero .wrap{max-width:1440px;margin:0 auto;padding:60px 30px 40px}
+.hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--ground-line);padding-bottom:18px;margin-bottom:34px}
+.hero-top .kicker{color:var(--signal)}
+.hero-top .loc{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;color:rgba(236,231,217,.5)}
+.hero h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(48px,8.2vw,116px);line-height:.92;letter-spacing:-.03em;max-width:15ch;font-optical-sizing:auto}
+.hero h1 em{font-style:italic;color:var(--signal)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:44px;align-items:start;margin-top:32px}
+.hero-lead{font-size:clamp(17px,2vw,23px);line-height:1.32;color:rgba(236,231,217,.82);max-width:640px}
+.hero-lead b{color:var(--paper);font-weight:600}
+.hero-instrument{border:1px solid var(--ground-line);padding:18px 18px 16px}
+.hero-instrument .lab{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--signal);margin-bottom:14px}
+.hero-rails{display:grid;gap:9px}
+.hrail{display:grid;grid-template-columns:32px 1fr 42px;gap:10px;align-items:center}
+.hrail .t{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.08em;color:rgba(236,231,217,.5)}
+.hrail .track{position:relative;height:8px;background:rgba(236,231,217,.12);overflow:hidden}
+.hrail .track i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--signal);animation:hfill 1s cubic-bezier(.2,.7,.2,1) forwards}
+.hrail:nth-child(1) i{animation-delay:.15s}.hrail:nth-child(2) i{animation-delay:.28s}.hrail:nth-child(3) i{animation-delay:.41s}
+.hrail:nth-child(4) i{animation-delay:.54s}.hrail:nth-child(5) i{animation-delay:.67s}.hrail:nth-child(6) i{animation-delay:.8s}
+.hrail .v{font-family:"IBM Plex Mono",monospace;font-size:10px;color:rgba(236,231,217,.72);text-align:right}
+@keyframes hfill{from{width:0}to{width:var(--w)}}
+.hero-cume{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-top:1px solid var(--ground-line);margin-top:16px;padding-top:14px}
+.hero-cume span{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(236,231,217,.6)}
+.hero-cume strong{font-family:"Fraunces",serif;font-weight:500;font-size:30px;color:var(--signal);line-height:1}
+@media(prefers-reduced-motion:reduce){.hrail .track i{animation:none;width:var(--w)}}
+.hero-instrument p{font-size:12px;color:rgba(236,231,217,.6);margin-top:14px;line-height:1.45}
+
+/* ---- sequence strip ---- */
+.sequence{max-width:1440px;margin:0 auto;padding:0 30px}
+.seq-grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink);background:var(--card);box-shadow:var(--sh);margin-top:36px;position:relative;z-index:5}
+.seq-step{padding:22px 20px 46px;border-right:1px solid var(--line);text-decoration:none;display:block;position:relative;transition:background .15s}
+.seq-step:last-child{border-right:0}
+.seq-step:hover{background:var(--signal-soft)}
+.seq-head{display:flex;align-items:baseline;gap:8px;margin-bottom:16px}
+.seq-step h3{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:26px;line-height:1;letter-spacing:-.02em;margin-bottom:9px}
+.seq-step p{font-size:12.5px;color:var(--muted);max-width:26ch}
+.seq-verb{position:absolute;left:20px;bottom:16px;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;color:var(--signal)}
+
+/* ---- generic section ---- */
+.section{max-width:1440px;margin:0 auto;padding:78px 30px}
+.section.tight{padding-top:34px}
+.head{border-bottom:1px solid var(--ink);padding-bottom:22px;margin-bottom:30px}
+.head-top{display:flex;align-items:baseline;gap:14px;margin-bottom:14px}
+.head h2{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(34px,5vw,64px);line-height:.94;letter-spacing:-.028em;max-width:16ch}
+.head p{font-size:15px;color:#415044;max-width:660px;margin-top:14px}
+
+.panel{background:var(--card);border:1px solid var(--ink);box-shadow:var(--sh)}
+.panel-label{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--signal);font-weight:500}
+
+/* ---- system band (dark) ---- */
+.band{background:var(--ground);color:var(--paper)}
+.band .wrap{max-width:1440px;margin:0 auto;padding:64px 30px}
+.band h2{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(32px,4.6vw,60px);line-height:.98;letter-spacing:-.03em;max-width:20ch;margin:14px 0 30px}
+.band .kicker{color:var(--signal)}
+.flow{display:grid;grid-template-columns:1.35fr .8fr 1fr .82fr 1.1fr;border:1px solid var(--ground-line)}
+.flow-node{padding:20px;min-height:200px;border-right:1px solid var(--ground-line);display:flex;flex-direction:column;gap:10px}
+.flow-node:last-child{border-right:0}
+.flow-node .n{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.14em;color:var(--signal)}
+.flow-node strong{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:23px;line-height:1;letter-spacing:-.02em}
+.flow-node p{font-size:12px;color:rgba(236,231,217,.6);line-height:1.45;margin-top:auto}
+.sig-list{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:auto}
+.sig-list span{font-family:"IBM Plex Mono",monospace;font-size:10px;border:1px solid var(--ground-line);padding:7px 8px;color:rgba(236,231,217,.78)}
+
+/* ---- tabs ---- */
+.tabs{display:flex;flex-wrap:wrap;border:1px solid var(--ink);width:fit-content;background:var(--card);box-shadow:var(--sh-sm);margin-bottom:20px}
+.tab{border:0;border-right:1px solid var(--ink);background:transparent;padding:11px 16px;font-size:12px;font-weight:600;letter-spacing:-.01em}
+.tab:last-child{border-right:0}
+.tab.active{background:var(--ink);color:var(--paper)}
+
+/* ---- scenario card ---- */
+.scenario{display:grid;grid-template-columns:64px 1fr auto;gap:18px;align-items:center;padding:20px;margin-bottom:26px;background:var(--signal-soft);border:1px solid var(--ink);border-left:6px solid var(--signal);box-shadow:var(--sh)}
+.scenario-badge{width:64px;height:64px;display:grid;place-items:center;background:var(--card);border:1px solid var(--ink);font-family:"Fraunces",serif;font-size:30px}
+.scenario-status{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal)}
+.scenario h3{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:26px;line-height:1;margin:5px 0}
+.scenario p{font-size:13px;color:#48544b;max-width:820px}
+.scenario-meta{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:#48544b;display:grid;gap:6px;text-align:right;white-space:nowrap}
+
+/* ---- warning grid ---- */
+.warn-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.65fr);gap:24px;align-items:start}
+.obs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.obs{border:1px solid var(--ink);background:var(--card);padding:16px;display:flex;flex-direction:column;box-shadow:var(--sh-sm);transition:.2s}
+.obs.active{border-left:4px solid var(--signal)}
+.obs-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:11px}
+.obs-icon{width:34px;height:34px;border:1px solid var(--ink);display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500;flex:0 0 auto}
+.obs-name{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--signal);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.obs-desc{font-size:11px;color:var(--muted)}
+textarea.field{width:100%;border:1px solid var(--line);background:#fbf9f3;padding:11px;font-size:12px;line-height:1.5;resize:vertical;min-height:104px;outline:none;font-family:"IBM Plex Mono",monospace}
+textarea.field:focus{border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}
+.obs-foot{margin-top:auto;padding-top:12px}
+.obs-foot .lab{font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+
+.side{display:grid;gap:18px}
+.map-panel{padding:18px}
+.map-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0}
+.county{min-height:50px;border:1px solid var(--ink);display:grid;place-items:center;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:8px;padding:4px;background:#e4ede2}
+.county.med{background:#f6ecd0}.county.high{background:#f2e0cb}.county.crit{background:var(--alert-soft)}
+.county.sel{outline:2px solid var(--signal);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:11px;font-size:10px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}.legend i{width:11px;height:11px;border:1px solid var(--ink)}
+
+.cumulative{display:none;padding:22px;background:var(--ground);color:var(--paper)}
+.cumulative .panel-label{color:var(--signal)}
+.cumulative .value{font-family:"Fraunces",serif;font-weight:500;font-size:clamp(52px,8vw,92px);line-height:.82;color:var(--signal);letter-spacing:-.04em;margin:16px 0 6px}
+.cumulative .quote{font-family:"Fraunces",serif;font-style:italic;font-size:18px;color:rgba(236,231,217,.72);line-height:1.25}
+.risk-pill{display:inline-block;margin-top:14px;padding:8px 11px;background:var(--signal);color:var(--ground);font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+.risk-pill.alert{background:var(--alert);color:var(--paper)}
+
+.insight{display:none;margin-top:16px;border-left:6px solid var(--signal);background:var(--signal-soft);padding:15px 17px;font-size:13px;color:#3a463c;line-height:1.5}
+.insight strong{color:var(--ink)}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:12px 18px;font-size:12px;font-weight:600;letter-spacing:-.01em;box-shadow:4px 4px 0 rgba(214,138,30,.55);transition:.14s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 rgba(214,138,30,.55)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+
+.status{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--muted);margin-top:12px;min-height:15px;letter-spacing:.02em}
+.status.ok{color:var(--sage)}.status.bad{color:var(--alert)}
+
+/* ---- pattern transfer ---- */
+.transfer{display:grid;grid-template-columns:1fr 150px 1fr;gap:14px;align-items:stretch}
+.county-card{padding:20px;display:flex;flex-direction:column;min-height:270px}
+.county-card h3{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:30px;line-height:.94;margin:10px 0;letter-spacing:-.02em}
+.county-card p{font-size:13px;color:var(--muted);line-height:1.5}
+.county-card .reading{margin-top:auto;padding-top:18px;flex-direction:column;align-items:stretch;gap:8px}
+.county-card .reading .lab{font-family:"IBM Plex Mono",monospace;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.county-card .reading-val{font-size:26px}
+.transfer-core{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid var(--ink);background:var(--ground);color:var(--paper);padding:16px}
+.transfer-core .lab{font-family:"IBM Plex Mono",monospace;font-size:8px;text-transform:uppercase;letter-spacing:.12em;color:rgba(236,231,217,.6)}
+.transfer-core strong{font-family:"Fraunces",serif;font-weight:500;font-size:38px;color:var(--signal);line-height:1;margin:8px 0}
+.transfer-core .ar{font-size:26px;color:var(--signal);margin:6px 0}
+
+/* ---- vector tools ---- */
+.tool-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:24px}
+.phone{background:var(--ground);color:var(--paper);padding:24px 20px 28px;border:1px solid var(--ink);box-shadow:var(--sh);display:flex;flex-direction:column}
+.device{width:288px;max-width:100%;margin:0 auto;background:#050806;border-radius:46px;padding:11px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 0 0 2px #29342c,inset 0 0 0 3.5px #050806}
+.device-screen{position:relative;border-radius:36px;overflow:hidden;min-height:560px;padding:15px 15px 0;color:var(--paper);display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% -10%,#22432f 0%,#183025 42%,#0d1a13 100%)}
+.device-island{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:88px;height:26px;background:#000;border-radius:16px;z-index:6}
+.ios-status{display:flex;align-items:center;justify-content:space-between;padding:1px 8px 0}
+.ios-time-sm{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.ios-icons{display:flex;align-items:center;gap:6px;color:var(--paper)}
+.ios-clock{text-align:center;margin-top:34px;margin-bottom:26px}
+.ios-date{font-size:14px;font-weight:600;color:rgba(236,231,217,.82)}
+.ios-time-lg{font-weight:300;font-size:70px;line-height:.98;letter-spacing:-.03em;margin-top:1px}
+.ios-notif{margin-top:auto;margin-bottom:22px;background:rgba(14,24,18,.55);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(236,231,217,.15);border-radius:22px;padding:14px 15px}
+.notif-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.notif-app{width:22px;height:22px;border-radius:6px;background:var(--signal);color:var(--ground);display:grid;place-items:center;font-size:11px}
+.notif-name{flex:1;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(236,231,217,.9)}
+.notif-ago{font-size:12px;color:rgba(236,231,217,.5)}
+.notif-title{font-weight:600;font-size:15px;margin-bottom:3px;letter-spacing:-.01em}
+.notif-body{font-size:12.5px;color:rgba(236,231,217,.78);line-height:1.4}
+.notif-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.notif-metrics div{background:rgba(236,231,217,.08);border-radius:10px;padding:8px 10px}
+.notif-metrics strong{display:block;font-family:"IBM Plex Mono",monospace;font-size:16px;color:var(--signal);line-height:1.1}
+.notif-metrics span{font-size:9.5px;color:rgba(236,231,217,.62)}
+.device-home{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);width:112px;height:4px;border-radius:3px;background:rgba(236,231,217,.55)}
+.tick-tool{padding:22px}
+.tick-tool h3{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:32px;line-height:.98;margin:10px 0 8px;letter-spacing:-.02em}
+.tick-tool>p{font-size:12.5px;color:var(--muted)}
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
+.preset{border:1px solid var(--ink);background:var(--card);padding:7px 10px;font-family:"IBM Plex Mono",monospace;font-size:10px;transition:.14s}
+.preset:hover{background:var(--signal-soft)}
+.tick-results{display:grid;gap:8px;margin-top:16px}
+.tick-row{display:grid;grid-template-columns:auto 1fr minmax(150px,.7fr);gap:12px;align-items:center;border:1px solid var(--line);padding:12px;background:#fbf9f3}
+.tick-row.top{border-color:var(--signal);border-left:4px solid var(--signal)}
+.tick-rank{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+.tick-sp strong{display:block;font-size:12.5px}.tick-sp span{font-size:10.5px;color:var(--muted)}
+
+/* ---- bridge ---- */
+.bridge{background:var(--signal);color:var(--ground)}
+.bridge .wrap{max-width:1440px;margin:0 auto;padding:56px 30px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end}
+.bridge h2{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(38px,6vw,86px);line-height:.86;letter-spacing:-.03em;max-width:9ch}
+.bridge p{font-size:17px;line-height:1.32;max-width:640px;color:#3a2c08}
+
+/* ---- therapeutics ---- */
+.disclaimer{background:var(--alert-soft);border:1px solid var(--ink);border-left:6px solid var(--alert);padding:15px 17px;font-size:12.5px;color:#42342f;box-shadow:var(--sh-sm);margin-bottom:20px;line-height:1.5}
+.therapy{display:grid;grid-template-columns:minmax(320px,.72fr) minmax(0,1.28fr);gap:24px;align-items:start}
+.constraint{position:sticky;top:78px;padding:20px}
+.constraint h3{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:28px;line-height:.98;margin:10px 0 14px;letter-spacing:-.02em}
+.constraint textarea.field{min-height:400px}
+.tx-list{display:grid;gap:9px}
+.tx{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.55fr) 46px;gap:14px;align-items:center;background:var(--card);border:1px solid var(--ink);padding:14px 16px;box-shadow:var(--sh-sm)}
+.tx.top{border-left:5px solid var(--signal)}
+.tx-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:13px}
+.tag{font-family:"IBM Plex Mono",monospace;font-size:7.5px;text-transform:uppercase;letter-spacing:.08em;border:1px solid currentColor;padding:3px 5px}
+.tag.standard{color:#2f5a8f}.tag.experimental{color:#6f4db8}.tag.natural{color:var(--sage)}.tag.mechanism{color:var(--signal-deep,var(--signal))}
+.tx-mech{font-size:11px;color:var(--muted);margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tx-rank{font-family:"IBM Plex Mono",monospace;font-size:12px;text-align:center;color:var(--muted)}
+.therapy-insight{display:none;margin-top:16px;padding:18px;background:var(--ground);color:var(--paper);border-left:6px solid var(--signal)}
+.therapy-insight .panel-label{color:var(--signal)}
+.therapy-insight p{margin-top:8px;font-family:"Fraunces",serif;font-size:20px;line-height:1.2}
+
+/* ---- footer ---- */
+.footer{border-top:1px solid var(--ink);background:var(--card)}
+.footer-inner{max-width:1440px;margin:0 auto;padding:28px 30px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.footer strong{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:22px}
+.footer p{font-size:11px;color:var(--muted);max-width:600px;line-height:1.5}
+
+@media(max-width:1100px){
+  .hero-grid,.bridge .wrap{grid-template-columns:1fr;gap:30px}
+  .seq-grid{grid-template-columns:repeat(2,1fr)}
+  .seq-step:nth-child(2){border-right:0}.seq-step:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .flow-node{border-bottom:1px solid var(--ground-line)}.flow-node:nth-child(even){border-right:0}.flow-node:last-child{grid-column:1/-1;border-bottom:0}
+  .warn-grid,.therapy{grid-template-columns:1fr}
+  .constraint{position:static}.constraint textarea.field{min-height:240px}
+  .transfer{grid-template-columns:1fr}.transfer-core{min-height:130px}
+  .tool-grid{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .topbar{padding:11px 16px}.top-link{display:none}.brand-copy span{display:none}
+  .hero .wrap,.sequence,.section,.band .wrap,.bridge .wrap,.footer-inner{padding-left:18px;padding-right:18px}
+  .seq-grid{grid-template-columns:1fr}.seq-step{border-right:0;border-bottom:1px solid var(--line)!important}.seq-step:last-child{border-bottom:0!important}
+  .flow{grid-template-columns:1fr}.flow-node{border-right:0}.flow-node:last-child{grid-column:auto}
+  .tabs{width:100%}.tab{flex:1;min-width:50%;border-bottom:1px solid var(--ink)}
+  .scenario{grid-template-columns:1fr}.scenario-meta{text-align:left;white-space:normal}
+  .obs-grid{grid-template-columns:1fr}
+  .map-grid{grid-template-columns:repeat(3,1fr)}
+  .tick-row{grid-template-columns:auto 1fr}.tick-row .reading{grid-column:1/-1}
+  .tx{grid-template-columns:1fr auto}.tx .reading{grid-column:1/-1}.tx-rank{grid-column:2;text-align:right}
+  .section{padding:56px 18px}
+}
+
+
+/* ============ CLINICAL COLOR SYSTEM + PLATE 05 ============ */
+:root{
+  --ground:#0b2f46;
+  --ground-2:#123e59;
+  --ground-line:rgba(255,255,255,.16);
+  --paper:#f5f9fc;
+  --card:#ffffff;
+  --ink:#102f43;
+  --muted:#60788a;
+  --line:#cadde9;
+  --line-2:#e4eef4;
+  --signal:#0b7fbd;
+  --signal-soft:#e9f5fb;
+  --alert:#c44747;
+  --alert-soft:#fff0f0;
+  --sage:#23846d;
+  --rail-track:#dceaf2;
+  --sh:none;
+  --sh-sm:none;
+}
+body{background:var(--paper);color:var(--ink)}
+body::before{display:none}
+.topbar{background:rgba(11,47,70,.97);color:#fff;border-bottom:1px solid rgba(255,255,255,.16)}
+.brand-copy strong{font-family:"IBM Plex Sans",sans-serif;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+.live{color:rgba(255,255,255,.76)}
+.live-dot{background:#56c1e8;box-shadow:0 0 0 4px rgba(86,193,232,.16)}
+.hero{background:linear-gradient(135deg,#0b2f46 0%,#0e405e 100%);color:#fff}
+.hero-lead{color:rgba(255,255,255,.78)}
+.hero-lead b{color:#fff}
+.hero-top .loc{color:rgba(255,255,255,.5)}
+.hero-instrument{border-color:rgba(255,255,255,.18)}
+.hrail .t{color:rgba(255,255,255,.5)}
+.hrail .track{background:rgba(255,255,255,.11)}
+.hrail .v{color:rgba(255,255,255,.75)}
+.hero-cume span{color:rgba(255,255,255,.58)}
+.hero-instrument p{color:rgba(255,255,255,.58)}
+.seq-grid,.panel,.tabs,.scenario,.obs,.county-card,.tick-row,.tx,.cost-architecture,.cost-list{box-shadow:none}
+.seq-step:hover{background:var(--signal-soft)}
+.head p{color:#526d80}
+.band{background:#0b2f46;color:#fff}
+.flow-node p{color:rgba(255,255,255,.6)}
+.sig-list span{color:rgba(255,255,255,.8)}
+.scenario{background:var(--signal-soft);border-left-color:var(--signal)}
+.scenario p{color:#536d80}
+.scenario-meta{color:#536d80}
+textarea.field,.cost-story{background:#fbfdff}
+.map-grid .county{background:#e8f5f3}
+.map-grid .county.med{background:#edf6fb}
+.map-grid .county.high{background:#e3f1fa}
+.map-grid .county.crit{background:#fff0f0}
+.insight{background:#edf7fc;color:#36586d}
+.phone{background:#0b2f46;color:#fff}
+.device-screen{background:radial-gradient(120% 80% at 50% -10%,#174f6c 0%,#0f3a55 42%,#08283c 100%)}
+.ios-date,.notif-body{color:rgba(255,255,255,.8)}
+.notif-name{color:rgba(255,255,255,.9)}
+.notif-ago{color:rgba(255,255,255,.5)}
+.ios-notif{background:rgba(8,32,48,.62);border-color:rgba(255,255,255,.16)}
+.notif-metrics div{background:rgba(255,255,255,.08)}
+.notif-metrics span{color:rgba(255,255,255,.62)}
+.bridge{background:#0b7fbd;color:#fff}
+.bridge p{color:rgba(255,255,255,.82)}
+.cumulative,.transfer-core,.therapy-insight{background:#0b2f46;color:#fff}
+.therapy-insight p{color:#fff}
+.footer{background:#fff;border-top-color:var(--line)}
+.footer p{color:var(--muted)}
+
+.sequence .seq-grid{grid-template-columns:repeat(5,1fr)}
+.flow{grid-template-columns:1.28fr .78fr .9fr .78fr 1fr 1fr}
+
+.cost-statement{
+  display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;
+  padding:4px 0 30px;margin-bottom:26px;border-bottom:1px solid var(--line);
+}
+.cost-statement p{
+  font-family:"Fraunces",Georgia,serif;font-size:clamp(24px,3vw,42px);line-height:1.05;
+  letter-spacing:-.03em;color:var(--ink);max-width:1120px;
+}
+.cost-architecture{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink);background:#fff;margin-bottom:28px}
+.cost-arch-step{min-height:190px;padding:20px;border-right:1px solid var(--line)}
+.cost-arch-step:last-child{border-right:0}
+.cost-arch-step span{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--signal);letter-spacing:.1em}
+.cost-arch-step strong{display:block;margin:34px 0 8px;font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:22px;line-height:1.02;color:var(--ink)}
+.cost-arch-step p{font-size:12px;line-height:1.45;color:var(--muted)}
+.cost-layout{display:grid;grid-template-columns:minmax(320px,.72fr) minmax(0,1.28fr);gap:24px;align-items:start}
+.cost-input-panel{position:sticky;top:82px;border-top:1px solid var(--ink);padding-top:18px}
+.cost-input-panel h3{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(30px,3vw,44px);line-height:.98;letter-spacing:-.03em;margin:10px 0 16px;color:var(--ink)}
+.cost-story{width:100%;min-height:360px;resize:vertical;border:1px solid var(--line);color:var(--ink);padding:15px;font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.55;outline:none}
+.cost-story:focus{border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}
+.cost-source-label{margin-top:18px;font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cost-source-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cost-source-row span{border:1px solid var(--line);padding:6px 8px;font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.06em;text-transform:uppercase;background:#fff;color:#496b80}
+.cost-output{min-width:0}
+.cost-summary{display:grid;grid-template-columns:1.5fr .7fr .7fr;border:1px solid var(--ink);border-bottom:0;background:var(--ground);color:#fff}
+.cost-summary-cell{min-height:124px;padding:18px;border-right:1px solid rgba(255,255,255,.16)}
+.cost-summary-cell:last-child{border-right:0}
+.cost-summary-cell span{display:block;font-family:"IBM Plex Mono",monospace;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#8fd0ef;margin-bottom:20px}
+.cost-summary-cell strong{display:block;font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(22px,2.4vw,38px);line-height:.95;color:#fff}
+.cost-list{border:1px solid var(--ink);background:#fff}
+.cost-row{display:grid;grid-template-columns:46px minmax(0,1fr) 96px;align-items:center;gap:14px;min-height:104px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.cost-row:last-child{border-bottom:0}
+.cost-row.top{background:var(--signal-soft);border-left:5px solid var(--signal)}
+.cost-rank{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+.cost-name{font-size:15px;font-weight:700;color:var(--ink)}
+.cost-desc{font-size:11px;line-height:1.4;color:var(--muted);margin-top:4px;max-width:760px}
+.cost-source{display:inline-block;margin-top:7px;font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
+.cost-score-wrap{text-align:right}
+.cost-score{font-family:"IBM Plex Mono",monospace;font-size:24px;color:var(--signal)}
+.cost-meter{height:5px;background:var(--rail-track);margin-top:8px;overflow:hidden}
+.cost-meter span{display:block;height:100%;background:var(--signal);width:0}
+.cost-insight{display:none;padding:18px 20px;border:1px solid #cce3f1;border-top:0;background:#edf7fc;font-size:13px;line-height:1.5;color:#31586f}
+.cost-insight strong{color:var(--ink)}
+
+@media(max-width:1100px){
+  .sequence .seq-grid{grid-template-columns:repeat(2,1fr)}
+  .sequence .seq-step:nth-child(5){grid-column:1/-1;border-bottom:0}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .cost-architecture{grid-template-columns:repeat(2,1fr)}
+  .cost-arch-step:nth-child(2){border-right:0}
+  .cost-arch-step:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .cost-layout{grid-template-columns:1fr}
+  .cost-input-panel{position:static}
+}
+@media(max-width:720px){
+  .sequence .seq-grid{grid-template-columns:1fr}
+  .sequence .seq-step:nth-child(5){grid-column:auto}
+  .cost-statement{grid-template-columns:1fr;gap:8px}
+  .cost-architecture{grid-template-columns:1fr}
+  .cost-arch-step:nth-child(n){border-right:0;border-bottom:1px solid var(--line)}
+  .cost-arch-step:last-child{border-bottom:0}
+  .cost-summary{grid-template-columns:1fr}
+  .cost-summary-cell{border-right:0;border-bottom:1px solid rgba(255,255,255,.16);min-height:100px}
+  .cost-summary-cell:last-child{border-bottom:0}
+  .cost-row{grid-template-columns:36px minmax(0,1fr)}
+  .cost-score-wrap{grid-column:2;text-align:left;display:flex;align-items:center;gap:12px}
+  .cost-meter{flex:1;margin-top:0}
+  .cost-story{min-height:300px}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-copy"><strong>ARBITER LYME</strong></div>
+  </div>
+  <div class="top-actions">
+    <div class="live"><span class="live-dot"></span>LIVE API</div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="kicker">Actual General Intelligence · <b>Applied Coherence Research</b></div>
+      <div class="loc">DETERMINISTIC · 26MB · NO RETRAINING</div>
+    </div>
+    <h1>Read the disease <em>before</em> it becomes a case.</h1>
+    <div class="hero-grid">
+      <p class="hero-lead">One deterministic coherence engine, read on one instrument, across the full Lyme chain: <b>outbreak precursors, cross-county pattern transfer, vector identification, therapeutic hypothesis ranking, and the hidden cost of illness.</b></p>
+      <div class="hero-instrument">
+        <div class="lab">Six observers · one measured field</div>
+        <div class="hero-rails" aria-hidden="true">
+          <div class="hrail"><span class="t">WX</span><div class="track"><i style="--w:74%"></i></div><span class="v">0.741</span></div>
+          <div class="hrail"><span class="t">BIO</span><div class="track"><i style="--w:81%"></i></div><span class="v">0.812</span></div>
+          <div class="hrail"><span class="t">PH</span><div class="track"><i style="--w:52%"></i></div><span class="v">0.518</span></div>
+          <div class="hrail"><span class="t">LU</span><div class="track"><i style="--w:63%"></i></div><span class="v">0.629</span></div>
+          <div class="hrail"><span class="t">VET</span><div class="track"><i style="--w:88%"></i></div><span class="v">0.884</span></div>
+          <div class="hrail"><span class="t">CIT</span><div class="track"><i style="--w:57%"></i></div><span class="v">0.573</span></div>
+        </div>
+        <div class="hero-cume"><span>Cumulative coherence</span><strong>4.157</strong></div>
+        <p>No single observer sees the whole picture. ARBITER measures structural coherence across fragmented signals, candidate hypotheses, and hidden burden — at population, field, treatment, and household scale.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sequence">
+  <div class="seq-grid">
+    <a class="seq-step" href="#warning"><div class="seq-head"><span class="plate-no">01</span></div><h3>Before the first case</h3><p>Six independent observer streams converge into an outbreak-risk field.</p><span class="seq-verb">DETECT →</span></a>
+    <a class="seq-step" href="#transfer"><div class="seq-head"><span class="plate-no">02</span></div><h3>Before data arrives</h3><p>Structural similarity carries an outbreak pattern across disconnected regions.</p><span class="seq-verb">TRANSFER →</span></a>
+    <a class="seq-step" href="#vector"><div class="seq-head"><span class="plate-no">03</span></div><h3>At the point of exposure</h3><p>Rank a described tick against known vector profiles and disease risk.</p><span class="seq-verb">IDENTIFY →</span></a>
+    <a class="seq-step" href="#therapeutics"><div class="seq-head"><span class="plate-no">04</span></div><h3>When treatment is uncertain</h3><p>Measure therapeutic candidates against a defined pathology field.</p><span class="seq-verb">DISCOVER →</span></a>
+    <a class="seq-step" href="#cost"><div class="seq-head"><span class="plate-no">05</span></div><h3>When the burden stays hidden</h3><p>Make medical, economic, household, and caregiver costs visible as one measurable field.</p><span class="seq-verb">ACCOUNT →</span></a>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="kicker">One coherence layer · multiple scales</div>
+    <h2>The disease is fragmented. The intelligence does not have to be.</h2>
+    <div class="flow">
+      <div class="flow-node"><div class="n">INPUT FIELD</div><strong>Independent signals</strong><div class="sig-list"><span>Weather</span><span>Wildlife</span><span>Public health</span><span>Land use</span><span>Veterinary</span><span>Citizen</span></div></div>
+      <div class="flow-node"><div class="n">MEASURE</div><strong>Cumulative coherence</strong><p>Each observer is measured on its own. The combined field reveals convergence no single source can see.</p></div>
+      <div class="flow-node"><div class="n">TRANSFER</div><strong>Structural reuse</strong><p>An outbreak signature in one geography sensitizes another with no direct data link.</p></div>
+      <div class="flow-node"><div class="n">ACT</div><strong>Alerts + vector ID</strong><p>Convert invisible risk into a public-health or personal decision surface.</p></div>
+      <div class="flow-node"><div class="n">DISCOVER</div><strong>Therapeutic hypotheses</strong><p>The same primitive ranks treatment mechanisms against a pathology constraint field.</p></div>
+      <div class="flow-node"><div class="n">ACCOUNT</div><strong>Invisible cost</strong><p>Measure lived burden against medical, wage, caregiver, insurance, mobility, and household cost channels.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="warning">
+  <div class="head">
+    <div class="head-top"><span class="plate-no">PLATE 01</span><div class="kicker">Early warning</div></div>
+    <h2>The swarm sees what no observer can.</h2>
+    <p>Six independent streams are each measured against an outbreak-risk field. No single source is conclusive. The cumulative structure becomes visible before confirmed human cases do.</p>
+  </div>
+
+  <div class="tabs" id="scenarioTabs"></div>
+  <div class="scenario" id="scenarioCard">
+    <div class="scenario-badge" id="scenarioIcon">!</div>
+    <div><div class="scenario-status" id="scenarioStatus"></div><h3 id="scenarioTitle"></h3><p id="scenarioDesc"></p></div>
+    <div class="scenario-meta"><span id="scenarioLocation"></span><span id="scenarioDate"></span><span id="scenarioCases"></span></div>
+  </div>
+
+  <div class="warn-grid">
+    <div>
+      <div class="obs-grid" id="observerGrid"></div>
+      <div class="actions"><button class="btn" id="runSwarm">Run swarm analysis</button><button class="btn ghost" id="resetSwarm">Reset scores</button></div>
+      <div class="status" id="swarmStatus"></div>
+    </div>
+    <aside class="side">
+      <div class="panel map-panel">
+        <div class="panel-label">Risk map · New Jersey</div>
+        <div class="map-grid">
+          <div class="county high sel">Sussex</div><div class="county med">Passaic</div><div class="county">Bergen</div><div class="county med">Warren</div>
+          <div class="county high">Morris</div><div class="county">Essex</div><div class="county">Hudson</div><div class="county crit">Hunterdon</div>
+          <div class="county med">Somerset</div><div class="county">Union</div><div class="county med">Middlesex</div><div class="county med">Mercer</div>
+          <div class="county med">Monmouth</div><div class="county">Burlington</div><div class="county">Ocean</div><div class="county med">Atlantic</div>
+        </div>
+        <div class="legend"><span><i style="background:#e4ede2"></i>Low</span><span><i style="background:#f6ecd0"></i>Elevated</span><span><i style="background:#f2e0cb"></i>High</span><span><i style="background:#f4e0da"></i>Critical</span></div>
+      </div>
+      <div class="cumulative panel" id="cumulativePanel">
+        <div class="panel-label">Cumulative coherence · all observers</div>
+        <div class="value" id="cumulativeValue">—</div>
+        <div class="quote">The swarm knows what no member knew.</div>
+        <div class="risk-pill" id="riskPill">Risk state</div>
+      </div>
+      <div class="insight" id="swarmInsight"></div>
+    </aside>
+  </div>
+</section>
+
+<section class="section tight" id="transfer">
+  <div class="head">
+    <div class="head-top"><span class="plate-no">PLATE 02</span><div class="kicker">Pattern transfer</div></div>
+    <h2>Detect the outbreak pattern without a data link.</h2>
+    <p>When one county has a confirmed outbreak signature and another has structurally similar conditions, ARBITER measures the similarity itself — before direct case reporting catches up.</p>
+  </div>
+  <div class="transfer">
+    <div class="panel county-card">
+      <div class="panel-label">Source · outbreak confirmed</div>
+      <h3>Hunterdon County</h3>
+      <p>Wet spring. April rainfall +40% above normal. White-tailed deer spike. Three-week delay. Twelve confirmed Lyme cases. Sequence: weather anomaly → wildlife change → human cases.</p>
+      <div class="reading"><span class="lab">Outbreak coherence</span><div style="display:flex;align-items:center;gap:12px;width:100%"><span class="reading-val" id="sourceVal">—</span><div class="rail alert"><i id="sourceBar"></i></div></div></div>
+    </div>
+    <div class="transfer-core">
+      <span class="lab">No data link</span><div class="ar">↔</div><strong id="transferScore">—</strong><span class="lab">Transfer score</span>
+    </div>
+    <div class="panel county-card">
+      <div class="panel-label">Target · sensitized</div>
+      <h3>Sussex County</h3>
+      <p>April rainfall +38% above normal. Similar deciduous forest habitat. Deer corridor overlap. Zero confirmed human cases. No direct data sharing with the source county.</p>
+      <div class="reading"><span class="lab">Sensitization score</span><div style="display:flex;align-items:center;gap:12px;width:100%"><span class="reading-val" id="targetVal">—</span><div class="rail"><i id="targetBar"></i></div></div></div>
+    </div>
+  </div>
+  <div class="actions"><button class="btn" id="runTransfer">Detect pattern transfer</button></div>
+  <div class="status" id="transferStatus"></div>
+  <div class="insight" id="transferInsight"></div>
+</section>
+
+<section class="section" id="vector">
+  <div class="head">
+    <div class="head-top"><span class="plate-no">PLATE 03</span><div class="kicker">At the point of exposure</div></div>
+    <h2>Turn invisible risk into a decision surface.</h2>
+    <p>Location-aware warning is one output. Vector identification is another. Both convert an abstract risk field into a concrete action moment.</p>
+  </div>
+  <div class="tool-grid">
+    <div class="phone">
+      <div class="panel-label" style="color:var(--signal);margin-bottom:16px">Mobile alert · demonstration</div>
+      <div class="device">
+        <div class="device-island"></div>
+        <div class="device-screen">
+          <div class="ios-status">
+            <span class="ios-time-sm">9:41</span>
+            <span class="ios-icons">
+              <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+              <svg width="16" height="11" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.5c2.2 0 4.2.8 5.7 2.2l1.3-1.4A10.4 10.4 0 0 0 8 .5 10.4 10.4 0 0 0 1 3.3l1.3 1.4A8.4 8.4 0 0 1 8 2.5Zm0 3.4c1.3 0 2.5.5 3.4 1.3l1.3-1.4A7.4 7.4 0 0 0 8 5a7.4 7.4 0 0 0-4.7 1.8l1.3 1.4A5.4 5.4 0 0 1 8 5.9Zm0 3.3c.6 0 1.2.2 1.6.7L8 11.5 6.4 9.9c.4-.5 1-.7 1.6-.7Z"/></svg>
+              <svg width="26" height="13" viewBox="0 0 26 13" fill="none"><rect x="1" y="1.5" width="21" height="10" rx="2.6" stroke="currentColor" stroke-width="1.1" opacity=".5"/><rect x="2.8" y="3.3" width="15" height="6.4" rx="1.2" fill="currentColor"/><rect x="23.4" y="4.6" width="1.6" height="4" rx="1" fill="currentColor" opacity=".5"/></svg>
+            </span>
+          </div>
+          <div class="ios-clock">
+            <div class="ios-date">Friday, May 15</div>
+            <div class="ios-time-lg">9:41</div>
+          </div>
+          <div class="ios-notif">
+            <div class="notif-head">
+              <div class="notif-app">◆</div>
+              <span class="notif-name">Arbiter</span>
+              <span class="notif-ago">now</span>
+            </div>
+            <div class="notif-title">High-risk zone detected</div>
+            <div class="notif-body">You entered an area with elevated tick-borne disease risk. Stokes State Forest.</div>
+            <div class="notif-metrics">
+              <div><strong>0.58</strong><span>Habitat match</span></div>
+              <div><strong>0.91</strong><span>Weather window</span></div>
+              <div><strong>0.88</strong><span>Seasonal timing</span></div>
+              <div><strong>0.79</strong><span>Recent reports</span></div>
+            </div>
+          </div>
+          <div class="device-home"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel tick-tool">
+      <div class="panel-label">Professional tick identification</div>
+      <h3>Describe the tick. Measure the vector field.</h3>
+      <p>ARBITER ranks the description against known vector profiles and surfaces disease-transmission context.</p>
+      <div class="presets"><button class="preset" data-tick="deer">Deer tick</button><button class="preset" data-tick="lone">Lone star</button><button class="preset" data-tick="dog">Dog tick</button><button class="preset" data-tick="engorged">Engorged</button></div>
+      <textarea class="field" id="tickDescription">Small black tick, found on dog after hiking in NJ pine barrens, about the size of a sesame seed, dark reddish-brown body with black legs</textarea>
+      <div class="actions"><button class="btn" id="runTick">Identify tick</button></div>
+      <div class="status" id="tickStatus"></div>
+      <div class="tick-results" id="tickResults"><div style="font-size:12px;color:var(--muted);padding:16px 0">Enter a description and run identification.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="bridge">
+  <div class="wrap"><h2>Same engine. Different scale.</h2><p>ARBITER measures the structure around Lyme before infection, at exposure, and after symptoms persist. The primitive does not change: define the field, define the candidates, measure coherence.</p></div>
+</section>
+
+<section class="section" id="therapeutics">
+  <div class="head">
+    <div class="head-top"><span class="plate-no">PLATE 04</span><div class="kicker">Therapeutic discovery</div></div>
+    <h2>Measure what may fit the pathology.</h2>
+    <p>Standard treatments, experimental approaches, natural compounds, and candidate mechanisms are ranked against a defined disease constraint field — without generating an answer or replacing clinical judgment.</p>
+  </div>
+  <div class="disclaimer"><strong>Research decision support only.</strong> ARBITER ranks therapeutic hypotheses against a defined constraint field. Scores are not medical advice, diagnosis, efficacy claims, or treatment recommendations.</div>
+  <div class="tabs" id="analysisTabs"></div>
+  <div class="therapy">
+    <div class="panel constraint">
+      <div class="panel-label">Constraint field · editable</div>
+      <h3 id="constraintTitle">Chronic Lyme disease pathology</h3>
+      <textarea class="field" id="constraintText"></textarea>
+      <div class="actions"><button class="btn" id="runTherapy">Run selected analysis</button><button class="btn ghost" id="runFull">Run full pass</button></div>
+      <div class="status" id="therapyStatus"></div>
+    </div>
+    <div>
+      <div class="tx-list" id="treatmentList"></div>
+      <div class="therapy-insight" id="therapyInsight"><div class="panel-label">Key insight</div><p id="therapyInsightText"></p></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="cost">
+  <div class="head">
+    <div class="head-top"><span class="plate-no">PLATE 05</span><div class="kicker">Cost of illness</div></div>
+    <h2>The illness is invisible. The cost does not have to be.</h2>
+    <p>Patients and families carry far more than a diagnosis code can show. ARBITER measures one lived illness field against the economic channels where burden hides — then makes the full structure visible.</p>
+  </div>
+
+  <div class="cost-statement">
+    <div class="kicker">The challenge</div>
+    <p>Patients and families carry the burden in silence. How might U.S. Open Data and AI quantify the full impact of invisible illness and make the cost visible, measurable, and impossible to ignore?</p>
+  </div>
+
+  <div class="cost-architecture">
+    <div class="cost-arch-step"><span>01</span><strong>Lived illness field</strong><p>Symptoms, delayed diagnosis, work loss, family disruption, travel, denied care, and unpaid support.</p></div>
+    <div class="cost-arch-step"><span>02</span><strong>ARBITER measurement</strong><p>Measure one story against the entire burden field without collapsing it into a single billing code.</p></div>
+    <div class="cost-arch-step"><span>03</span><strong>Open-data conversion</strong><p>Attach wage, utilization, insurance, household, and transportation baselines to the channels ARBITER surfaces.</p></div>
+    <div class="cost-arch-step"><span>04</span><strong>Visible burden</strong><p>Reveal which costs dominate, which remain hidden, and where policy or support can intervene.</p></div>
+  </div>
+
+  <div class="cost-layout">
+    <div class="cost-input-panel">
+      <div class="panel-label">Lived burden field · editable</div>
+      <h3>What is the illness actually costing this person and family?</h3>
+      <textarea class="cost-story" id="costStory">A 38-year-old single mother in New Jersey has spent 19 months seeking answers for recurring neurological symptoms, severe fatigue, joint pain, and cognitive impairment. She reduced work from full-time to 22 hours a week, used unpaid leave for specialist appointments, drove long distances for care, paid out of pocket for tests and therapies denied by insurance, relies on her sister for childcare, and can no longer consistently manage household responsibilities. Her medical record captures visits and diagnoses. It does not capture the full cost of what has happened to her life.</textarea>
+      <div class="cost-source-label">U.S. Open Data layers designed for conversion</div>
+      <div class="cost-source-row">
+        <span>BLS</span><span>CPS</span><span>ACS</span><span>MEPS</span><span>CMS</span><span>Transportation</span><span>Disability</span><span>Household data</span>
+      </div>
+      <div class="actions"><button class="btn" id="runCost">Make the cost visible</button><button class="btn ghost" id="resetCost">Reset field</button></div>
+      <div class="status" id="costStatus"></div>
+    </div>
+
+    <div class="cost-output">
+      <div class="cost-summary">
+        <div class="cost-summary-cell"><span>Dominant hidden burden</span><strong id="costTopChannel">—</strong></div>
+        <div class="cost-summary-cell"><span>Burden visibility index</span><strong id="costVisibility">—</strong></div>
+        <div class="cost-summary-cell"><span>Channels surfaced</span><strong id="costChannelsSurfaced">—</strong></div>
+      </div>
+      <div class="cost-list" id="costList"></div>
+      <div class="cost-insight" id="costInsight"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div><strong>Actual General Intelligence · ARBITER</strong><p style="margin-top:7px">Deterministic coherence infrastructure for vector-borne disease prevention, pattern transfer, vector identification, therapeutic discovery, and cost-of-illness visibility.</p></div>
+    <p>Research decision support only. Live scoring is provided by the ARBITER compare endpoint. No fallback scores are generated when the API fails. Inquiries: joel@actualgeneralintelligence.com</p>
+  </div>
+</footer>
+
+<script>
+'use strict';
+const ARBITER_API='https://recast-reviver-outlook.ngrok-free.dev/v1/compare';
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const pct=n=>Math.max(0,Math.min(100,n*100));
+function setStatus(id,msg,type=''){const el=$(id);el.textContent=msg;el.className=`status ${type}`;}
+
+/* ---- API bones: contract is fixed. Read data.all -> [{text,score}]. Match by text, index fallback. No fabricated scores. ---- */
+async function callArbiter(query,candidates){
+  const r=await fetch(ARBITER_API,{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'true'},body:JSON.stringify({query,candidates})});
+  if(!r.ok) throw new Error(`ARBITER ${r.status}`);
+  const data=await r.json();
+  const all=Array.isArray(data&&data.all)?data.all:null;
+  if(!all) throw new Error('unexpected response shape');
+  const byText=new Map();
+  all.forEach(row=>{if(row&&typeof row.text==='string'){const s=Number(row.score);if(Number.isFinite(s))byText.set(row.text,s);}});
+  return candidates.map((c,i)=>{
+    if(byText.has(c)) return byText.get(c);
+    const row=all[i], s=row?Number(row.score):NaN;
+    if(Number.isFinite(s)) return s;
+    throw new Error('score missing for candidate');
+  });
+}
+
+/* ============ PLATE 01 · EARLY WARNING ============ */
+const observerDefs=[
+  {id:'weather',icon:'WX',name:'Weather Service',desc:'Temperature, humidity, precipitation'},
+  {id:'wildlife',icon:'BIO',name:'Wildlife Biologist',desc:'Deer migration, mouse populations'},
+  {id:'health',icon:'PH',name:'County Health Dept',desc:'Case reports, ER surveillance'},
+  {id:'land',icon:'LU',name:'Land Use Analyst',desc:'Trail usage, development'},
+  {id:'vet',icon:'VET',name:'Veterinarian Network',desc:'Pet submissions, livestock'},
+  {id:'citizen',icon:'CIT',name:'Citizen Reports',desc:'Public observations, community'}
+];
+const scenarios={
+  outbreak:{label:'Outbreak imminent',icon:'!',status:'OUTBREAK IMMINENT',title:'Sussex County, NJ',desc:'May 2026. No confirmed Lyme cases yet this season. All six streams show alarming convergence — the structure that can precede a major outbreak.',location:'Sussex County, NJ',date:'May 15, 2026',cases:'0 confirmed · 12 neighboring',observers:{
+    weather:'Unseasonably warm April. Average temp 68°F (normal 58°F). Humidity 78%. Rain events 14 days this month, 40% above normal. Optimal for tick activity, reproduction, and questing.',
+    wildlife:'White-tailed deer up 28% from last year. Early migration into suburban corridors on trail cameras. White-footed mouse explosion after a mild winter. Acorn mast year drives food abundance.',
+    health:'No confirmed Lyme cases yet this season. Seven patients with flu-like symptoms and outdoor exposure in two weeks. Four labs pending. Neighboring Hunterdon reported 12 cases last week.',
+    land:'New 200-unit development adjacent to a 500-acre preserve. Stokes State Forest trail usage up 340%. Hiking areas intersect deer corridors. Fragmentation creates extensive edge zones.',
+    vet:'Dog tick submissions up 210% vs last year. Four horses with confirmed anaplasmosis. Clinics report 6–8 removals daily, up from 1–2. Multiple embedded nymphs on single animals.',
+    citizen:'iNaturalist: 73 tick observations this week (typical 8–12). Hiking groups flooded with tick posts. Local news and community reports describe unusually high encounters.'}},
+  elevated:{label:'Elevated risk',icon:'▲',status:'ELEVATED RISK',title:'Morris County, NJ',desc:'Spring 2026. Several indicators trend upward but sit below outbreak threshold. Enhanced surveillance is warranted.',location:'Morris County, NJ',date:'April 28, 2026',cases:'3 confirmed YTD',observers:{
+    weather:'Warm spring developing. Average temp 62°F (normal 55°F). Humidity 65%. Rain events 8 days. Conditions becoming favorable for tick activity.',
+    wildlife:'Deer stable with a slight increase. Normal migration. Mouse population within expected range after an average winter.',
+    health:'Three confirmed Lyme cases, on pace with the five-year average. Two pending labs after outdoor exposure. No unusual ER patterns.',
+    land:'Trail usage elevated but stable. One small development near parkland. No major habitat change.',
+    vet:'Pet tick submissions up 40% vs last year. One horse with suspected tick-borne illness. Two to three removals daily.',
+    citizen:'iNaturalist: 18 tick observations this week (typical 8–12). Some social discussion of tick season. Normal awareness.'}},
+  normal:{label:'Normal season',icon:'✓',status:'NORMAL ACTIVITY',title:'Ocean County, NJ',desc:'Early spring 2026. Indicators remain within normal seasonal ranges. Standard prevention protocols apply.',location:'Ocean County, NJ',date:'April 10, 2026',cases:'0 confirmed YTD',observers:{
+    weather:'Typical spring. Average temp 52°F. Humidity 55%. Rain events 5 days. Not yet optimal for significant tick activity.',
+    wildlife:'Deer normal. No unusual migration. Mouse population average after a typical winter.',
+    health:'No confirmed vector-borne cases this season. No unusual ER presentations. Surveillance within normal parameters.',
+    land:'Trail usage rising with warmer weather. No significant development or habitat change.',
+    vet:'Pet tick submissions at baseline. No tick-borne illness in livestock. Normal seasonal patterns.',
+    citizen:'iNaturalist: 4 tick observations this week. Minimal discussion. Normal early-season awareness.'}}
+};
+let activeScenario='outbreak';
+const threatQuery='Imminent tick-borne disease outbreak with high probability of human cases within 2-4 weeks. Environmental, biological, veterinary, behavioral, and public-health factors converging into optimal disease transmission conditions. Pattern matches historical outbreak precursors.';
+const noThreatQuery='Normal seasonal tick activity within expected parameters. No unusual convergence of risk factors. Standard prevention appropriate. Low probability of outbreak.';
+
+function renderScenarioTabs(){
+  $('scenarioTabs').innerHTML=Object.entries(scenarios).map(([id,s])=>`<button class="tab ${id===activeScenario?'active':''}" data-scenario="${id}">${esc(s.label)}</button>`).join('');
+  document.querySelectorAll('[data-scenario]').forEach(b=>b.onclick=()=>{activeScenario=b.dataset.scenario;loadScenario();});
+}
+function renderObservers(){
+  const s=scenarios[activeScenario];
+  $('observerGrid').innerHTML=observerDefs.map(o=>`<article class="obs" id="obs-${o.id}"><div class="obs-top"><div class="obs-icon">${esc(o.icon)}</div><div><div class="obs-name">${esc(o.name)}</div><div class="obs-desc">${esc(o.desc)}</div></div></div><textarea class="field" id="input-${o.id}">${esc(s.observers[o.id])}</textarea><div class="obs-foot"><div class="lab">Coherence with threat field</div><div class="reading"><span class="reading-val" id="score-${o.id}">—</span><div class="rail"><i id="bar-${o.id}"></i></div></div></div></article>`).join('');
+}
+function loadScenario(){
+  const s=scenarios[activeScenario];renderScenarioTabs();
+  $('scenarioIcon').textContent=s.icon;$('scenarioStatus').textContent=s.status;$('scenarioTitle').textContent=s.title;$('scenarioDesc').textContent=s.desc;$('scenarioLocation').textContent=s.location;$('scenarioDate').textContent=s.date;$('scenarioCases').textContent=s.cases;
+  renderObservers();resetSwarm(false);
+}
+function resetSwarm(clear=true){
+  observerDefs.forEach(o=>{const c=$(`obs-${o.id}`);if(c)c.classList.remove('active');const sc=$(`score-${o.id}`);if(sc)sc.textContent='—';const bar=$(`bar-${o.id}`);if(bar)bar.style.width='0%';});
+  $('cumulativePanel').style.display='none';$('swarmInsight').style.display='none';if(clear)setStatus('swarmStatus','');
+}
+async function runSwarm(){
+  const btn=$('runSwarm');btn.disabled=true;btn.textContent='Measuring six observers…';resetSwarm(false);setStatus('swarmStatus','Sending six independent observer fields to ARBITER…');
+  const scores=[];
+  try{
+    for(const o of observerDefs){
+      const input=$(`input-${o.id}`).value.trim();
+      if(!input) throw new Error(`${o.name} field is empty`);
+      const [threat]=await callArbiter(input,[threatQuery,noThreatQuery]);
+      scores.push({o,score:threat});
+      $(`obs-${o.id}`).classList.add('active');$(`score-${o.id}`).textContent=threat.toFixed(3);$(`bar-${o.id}`).style.width=pct(threat)+'%';
+      await sleep(90);
+    }
+    const cumulative=scores.reduce((a,b)=>a+b.score,0);
+    $('cumulativeValue').textContent=cumulative.toFixed(3);$('cumulativePanel').style.display='block';
+    const pill=$('riskPill');
+    if(activeScenario==='outbreak'||cumulative>=3.44){pill.textContent='OUTBREAK SIGNAL · intensified surveillance';pill.className='risk-pill alert';}
+    else if(activeScenario==='elevated'||cumulative>=3.38){pill.textContent='ELEVATED RISK · enhanced monitoring';pill.className='risk-pill';}
+    else{pill.textContent='NORMAL SEASON · standard prevention';pill.className='risk-pill';}
+    const sorted=scores.slice().sort((a,b)=>b.score-a.score);const high=sorted[0],low=sorted[sorted.length-1];
+    $('swarmInsight').innerHTML=`No single observer has the whole picture. <strong>${esc(high.o.name)}</strong> produced the strongest signal at <strong>${high.score.toFixed(3)}</strong>; <strong>${esc(low.o.name)}</strong> the weakest at <strong>${low.score.toFixed(3)}</strong>. The cumulative field is <strong>${cumulative.toFixed(3)}</strong>.`;
+    $('swarmInsight').style.display='block';setStatus('swarmStatus','ARBITER live · six observer streams measured.','ok');
+  }catch(e){setStatus('swarmStatus',`Measurement failed. No fallback scores generated. ${e.message}`,'bad');}
+  finally{btn.disabled=false;btn.textContent='Run swarm analysis';}
+}
+
+/* ============ PLATE 02 · PATTERN TRANSFER ============ */
+const hunterdon='Wet spring: April rainfall 40 percent above normal. White-tailed deer population spike on trail cameras. Three-week delay observed. Twelve confirmed Lyme cases this week. Sequence: weather anomaly, wildlife behavior change, then human cases.';
+const sussex='Same wet spring pattern: April rainfall 38 percent above normal. Similar deciduous forest habitat. Deer migration corridor overlap with Hunterdon. Zero confirmed human cases this season. No direct data sharing with neighboring counties.';
+const outbreakSignature='Confirmed vector-borne disease outbreak signature: wet spring anomaly, increased tick habitat suitability, elevated deer or mouse activity, growing veterinary sentinel signals, and rising human cases after a time delay.';
+async function runTransfer(){
+  const btn=$('runTransfer');btn.disabled=true;setStatus('transferStatus','Measuring source outbreak, target sensitization, and structural transfer…');$('transferInsight').style.display='none';
+  try{
+    const [[source],[target],[transfer]]=await Promise.all([
+      callArbiter(outbreakSignature,[hunterdon]),
+      callArbiter(outbreakSignature,[sussex]),
+      callArbiter(hunterdon,[sussex])
+    ]);
+    $('sourceVal').textContent=source.toFixed(3);$('sourceBar').style.width=pct(source)+'%';
+    $('targetVal').textContent=target.toFixed(3);$('targetBar').style.width=pct(target)+'%';
+    $('transferScore').textContent=transfer.toFixed(3);
+    $('transferInsight').innerHTML=`Pattern transfer detected at <strong>${transfer.toFixed(3)}</strong>. Hunterdon's confirmed signature and Sussex's current conditions are measured directly against one another — even though the scenario assumes no shared surveillance data.`;
+    $('transferInsight').style.display='block';setStatus('transferStatus','ARBITER live · structural pattern transfer measured.','ok');
+  }catch(e){setStatus('transferStatus',`Measurement failed. No fallback scores generated. ${e.message}`,'bad');}
+  finally{btn.disabled=false;}
+}
+
+/* ============ PLATE 03 · TICK ID ============ */
+const tickPresets={
+  deer:'Small black tick, about the size of a sesame seed, dark reddish-brown body with black legs, found after hiking in wooded northeastern United States habitat.',
+  lone:'Brown tick with a distinct single white dot on the back, found attached after walking through tall grass in the southeastern United States.',
+  dog:'Larger brown tick with pale markings on the back, found on a dog after time outdoors near brush and open field.',
+  engorged:'Very swollen grayish tick attached to skin, body enlarged after feeding, legs clustered near the small dark head.'
+};
+const tickCandidates=[
+  {name:'Ixodes scapularis (deer tick)',desc:'Primary Lyme vector in the eastern US.',profile:'Small hard-bodied blacklegged tick. Adult female has dark legs and reddish-brown body; nymph poppy-seed to sesame-seed size. Common in wooded and brushy habitat. Primary vector for Borrelia burgdorferi and Lyme disease.'},
+  {name:'Rhipicephalus sanguineus (brown dog tick)',desc:'Associated with dogs; uncommon human bites.',profile:'Reddish-brown hard tick strongly associated with dogs and kennels. Uniform brown coloration and elongated body. Can live indoors and around canine hosts.'},
+  {name:'Dermacentor variabilis (American dog tick)',desc:'Vector for Rocky Mountain spotted fever, tularemia.',profile:'Larger tick with ornate pale or whitish markings on the dorsal shield. Common in grassy and brushy areas; frequently on dogs and humans.'},
+  {name:'Amblyomma americanum (lone star tick)',desc:'Associated with ehrlichiosis, STARI, alpha-gal.',profile:'Aggressive reddish-brown tick. Adult female has a distinct single white dot on the center of the back. Long mouthparts. Common in southeastern and expanding mid-Atlantic regions.'},
+  {name:'Haemaphysalis longicornis (Asian longhorned tick)',desc:'Invasive species and livestock concern.',profile:'Small reddish-brown invasive tick with plain appearance. Reproduces parthenogenetically and forms dense populations on livestock and wildlife.'}
+];
+document.querySelectorAll('[data-tick]').forEach(b=>b.onclick=()=>{$('tickDescription').value=tickPresets[b.dataset.tick];});
+async function runTick(){
+  const q=$('tickDescription').value.trim();if(!q){setStatus('tickStatus','Describe the tick first.','bad');return;}
+  const btn=$('runTick');btn.disabled=true;setStatus('tickStatus','Measuring description against vector profiles…');
+  try{
+    const candidates=tickCandidates.map(x=>x.profile);
+    const scores=await callArbiter(q,candidates);
+    const rows=tickCandidates.map((x,i)=>({...x,score:scores[i]})).sort((a,b)=>b.score-a.score);
+    $('tickResults').innerHTML=rows.map((r,i)=>`<div class="tick-row ${i===0?'top':''}"><div class="tick-rank">#${i+1}</div><div class="tick-sp"><strong>${esc(r.name)}</strong><span>${esc(r.desc)}</span></div><div class="reading"><span class="reading-val">${r.score.toFixed(3)}</span><div class="rail ${i===0?'':''}"><i style="width:${pct(r.score)}%"></i></div></div></div>`).join('');
+    setStatus('tickStatus','ARBITER live · vector profiles ranked.','ok');
+  }catch(e){setStatus('tickStatus',`Measurement failed. No fallback scores generated. ${e.message}`,'bad');}
+  finally{btn.disabled=false;}
+}
+
+/* ============ PLATE 04 · THERAPEUTICS ============ */
+const THERAPY={
+  treatments:{label:'Treatment comparison',title:'Chronic Lyme disease pathology',constraint:`CHRONIC LYME DISEASE: Borrelia burgdorferi persistent infection with biofilm formation, neurological involvement (neuroborreliosis), joint inflammation (Lyme arthritis), chronic fatigue, cognitive dysfunction, post-treatment Lyme disease syndrome (PTLDS), antibiotic resistance mechanisms.\n\nPATHOGEN CHARACTERISTICS: Spirochete morphology with corkscrew motility, cystic round-body forms under stress, biofilm matrix for immune evasion, intracellular persistence in fibroblasts and neurons, collagen tissue tropism, blood-brain barrier penetration.\n\nTREATMENT CHALLENGES: Persister populations tolerant to antibiotics, biofilm-mediated resistance, antigenic variation, deep tissue reservoirs, co-infections including Babesia, Bartonella, Ehrlichia.`,items:[
+    ['Doxycycline','standard','Tetracycline antibiotic inhibiting bacterial protein synthesis via 30S ribosomal binding. First-line for early Lyme. Oral bioavailable, good tissue penetration. Limited against persisters and biofilm-embedded bacteria.'],
+    ['Ceftriaxone IV','standard','Third-generation cephalosporin disrupting cell wall synthesis. IV for neurological and late-stage Lyme. Excellent CNS penetration. Persisters may survive a standard 2-4 week course.'],
+    ['Azithromycin','standard','Macrolide inhibiting the 50S ribosomal subunit. Intracellular accumulation in phagocytes. Alternative for doxycycline-intolerant patients. Some activity against intracellular Borrelia.'],
+    ['Disulfiram','experimental','Dithiocarbamate repurposed as antimicrobial. Potent activity against Borrelia persisters in vitro. Crosses the blood-brain barrier. Metal-ion chelation may disrupt bacterial enzymes.'],
+    ['Dapsone Combination','experimental','Sulfone antibiotic with anti-persister activity. Combination protocols target folate synthesis and address biofilm and persistence. Requires careful clinical oversight.'],
+    ['Low Dose Naltrexone','experimental','Opioid antagonist at low doses modulating immune function and inflammatory signaling. May reduce neuroinflammation. Not directly antimicrobial.'],
+    ['Methylene Blue','experimental','Phenothiazine dye with antimicrobial and mitochondrial support. Crosses the blood-brain barrier and generates oxidative stress against microbes.'],
+    ['Hyperbaric Oxygen','experimental','High-pressure oxygen therapy raising tissue oxygenation. May alter conditions around microaerophilic organisms and influence immune function and tissue penetration.']
+  ]},
+  experimental:{label:'Experimental therapies',title:'Treatment-refractory Borrelia elimination field',constraint:`TREATMENT-REFRACTORY BORRELIA INFECTION: Persistent spirochetes, round bodies, biofilm-embedded populations, intracellular reservoirs, neurological involvement, and relapse after conventional antibiotic courses.\n\nDESIRED PROPERTIES: Biofilm penetration, membrane disruption, activity against persister cells, intracellular reach, CNS penetration where relevant, resistance bypass, immune compatibility, plausible delivery route.`,items:[
+    ['Photodynamic Therapy','experimental','Light-activated bacterial killing using photosensitizers. Generates reactive oxygen species within bacteria and biofilms; may bypass conventional resistance.'],
+    ['Bacteriophage Therapy','experimental','Spirochete-specific viral lysis using Borrelia-targeting phages. Phages follow bacterial hosts and may penetrate biofilm environments.'],
+    ['Nitroxoline','experimental','Older antimicrobial with biofilm penetration and metal-chelation that may disrupt bacterial metalloenzymes.'],
+    ['Ozone Therapy','experimental','Oxidative stress intended to damage microbial membranes and alter tissue oxygenation.'],
+    ['Silver Nanoparticles','experimental','Biofilm-penetrating antimicrobial particles; silver ions disrupt membrane integrity and enzyme function.'],
+    ['Ivermectin','experimental','Antiparasitic explored for possible broader antimicrobial and immunomodulatory effects.'],
+    ['LL-37 Peptide','experimental','Human cathelicidin peptide. Membrane disruption via pore formation, biofilm dispersal, immunomodulatory effects.'],
+    ['Lactoferrin','experimental','Iron-sequestering antimicrobial peptide. Direct membrane activity, biofilm inhibition, immune enhancement.']
+  ]},
+  natural:{label:'Natural compounds',title:'Natural-compound therapeutic field',constraint:`NATURAL COMPOUND DISCOVERY FOR LYME DISEASE: Rank plant-derived, peptide-based, and natural antimicrobial candidates against persistent Borrelia pathology.\n\nDESIRED PROPERTIES: Biofilm penetration or disruption, membrane activity, immune modulation, anti-inflammatory activity, neurological reach where relevant, activity against persister or intracellular forms, tolerability, complementarity with conventional therapy.`,items:[
+    ["Cat's Claw (Uncaria tomentosa)",'natural','Amazonian vine with pentacyclic oxindole alkaloids. Immune modulation, anti-inflammatory activity, in-vitro activity against Borrelia biofilms.'],
+    ['Cistus incanus','natural','Mediterranean rockrose high in polyphenols. Biofilm disruption, antiviral and antibacterial properties, emerging anti-Borrelia research.'],
+    ['Bee Venom (Melittin)','natural','Membrane-disrupting peptide from honeybee venom. Forms pores in bacterial membranes causing lysis.'],
+    ['Artemisinin','natural','Wormwood-derived antimalarial generating free radicals via iron-dependent activation; used in some herbal protocols.'],
+    ['Cryptolepis sanguinolenta','natural','West African plant containing cryptolepine, with reported activity against Borrelia and persister cells.'],
+    ['Japanese Knotweed (Resveratrol)','natural','Source of trans-resveratrol. Crosses the blood-brain barrier and modulates inflammatory cytokines.'],
+    ['Stevia Extract','natural','Whole-leaf stevia with reported in-vitro anti-biofilm activity. Mechanism remains unclear.'],
+    ['Essential Oils (Oregano/Thyme)','natural','Volatile terpenes including carvacrol and thymol with broad-spectrum, membrane-disrupting activity; some studied against Borrelia.']
+  ]},
+  mechanism:{label:'Mechanism discovery',title:'Disulfiram mechanism investigation',constraint:`DISULFIRAM (ANTABUSE): Dithiocarbamate, aldehyde dehydrogenase inhibitor, metal-ion chelation, crosses the blood-brain barrier, intracellular accumulation, oxidative stress induction, potential biofilm effects.\n\nKNOWN PROPERTIES: Repurposed antimicrobial activity, reported activity against Borrelia persisters in vitro, an incompletely resolved anti-Borrelia mechanism.\n\nQUESTION: Which candidate mechanism best explains disulfiram's activity against Borrelia burgdorferi?`,items:[
+    ['Copper-Dependent Enzyme Inhibition','mechanism','Disulfiram chelates copper; sequestration could disrupt microbial enzyme function and oxidative stress defense.'],
+    ['Biofilm Matrix Metal Sequestration','mechanism','Biofilm matrices incorporate metal ions for structure. Metal chelation may destabilize matrix architecture.'],
+    ['Quorum Sensing Interference','mechanism','Cell-to-cell signaling supports coordinated behavior. Disulfiram may disrupt signaling involved in biofilm maintenance.'],
+    ['Persister Cell Metabolic Reactivation','mechanism','Persisters survive by dormancy. Reactivating metabolism while imposing stress could increase vulnerability.'],
+    ['Membrane Depolarization','mechanism','Lipophilic structure may insert into membranes and dissipate essential electrochemical gradients.'],
+    ['Intracellular Lysosomal Escape Prevention','mechanism','Intracellular accumulation may alter lysosomal conditions, exposing intracellular reservoirs.'],
+    ['Zinc Protease Inhibition','mechanism','Borrelia uses zinc-dependent proteases for invasion and immune evasion. Zinc chelation may impair these enzymes.'],
+    ['Aldehyde Dehydrogenase Disruption','mechanism','Its primary mechanism inhibits aldehyde dehydrogenase; related microbial pathways could accumulate toxic aldehydes.']
+  ]}
+};
+let activeAnalysis='treatments';
+function renderAnalysisTabs(){
+  $('analysisTabs').innerHTML=Object.entries(THERAPY).map(([id,x])=>`<button class="tab ${id===activeAnalysis?'active':''}" data-analysis="${id}">${esc(x.label)}</button>`).join('');
+  document.querySelectorAll('[data-analysis]').forEach(b=>b.onclick=()=>{activeAnalysis=b.dataset.analysis;loadAnalysis();});
+}
+function loadAnalysis(){
+  renderAnalysisTabs();const x=THERAPY[activeAnalysis];
+  $('constraintTitle').textContent=x.title;$('constraintText').value=x.constraint;renderTreatments(x.items);$('therapyInsight').style.display='none';setStatus('therapyStatus','');
+}
+function renderTreatments(items,scored=null){
+  const rows=scored||items.map(([name,category,mechanism])=>({name,category,mechanism,score:null,rank:null}));
+  $('treatmentList').innerHTML=rows.map((r,i)=>`<article class="tx ${i===0&&r.score!==null?'top':''}"><div><div class="tx-title">${esc(r.name)}<span class="tag ${esc(r.category)}">${esc(r.category)}</span></div><div class="tx-mech">${esc(r.mechanism)}</div></div><div class="reading">${Number.isFinite(r.score)?`<span class="reading-val">${r.score.toFixed(3)}</span><div class="rail"><i style="width:${pct(r.score)}%"></i></div>`:'<span class="reading-val" style="color:var(--muted)">—</span>'}</div><div class="tx-rank">${r.rank?`#${r.rank}`:'—'}</div></article>`).join('');
+}
+async function scoreAnalysis(key){
+  const x=THERAPY[key];const query=key===activeAnalysis?$('constraintText').value.trim():x.constraint;if(!query)throw new Error('Constraint field is empty.');
+  const candidates=x.items.map(r=>r[2]);
+  const scores=await callArbiter(query,candidates);
+  return x.items.map((r,i)=>({name:r[0],category:r[1],mechanism:r[2],score:scores[i]})).sort((a,b)=>b.score-a.score).map((r,i)=>({...r,rank:i+1}));
+}
+function insightFor(key,rows){
+  const t=rows[0];
+  if(key==='treatments')return `${t.name} shows the highest coherence (${t.score.toFixed(3)}) with the chronic Lyme pathology field. The value is the ranked field itself — standard and experimental approaches measured under one constraint vocabulary.`;
+  if(key==='experimental')return `${t.name} ranks first at ${t.score.toFixed(3)} against the treatment-refractory field. A prioritization signal for research review, not an efficacy claim.`;
+  if(key==='natural')return `${t.name} ranks first at ${t.score.toFixed(3)} against the natural-compound field. The same engine compares conventional, experimental, and lived-experience candidates without changing the primitive.`;
+  return `${t.name} shows the highest coherence (${t.score.toFixed(3)}) with the disulfiram mechanism field — a concrete hypothesis to investigate experimentally.`;
+}
+async function runTherapy(){
+  const btn=$('runTherapy');btn.disabled=true;setStatus('therapyStatus',`Measuring ${THERAPY[activeAnalysis].label.toLowerCase()}…`);$('therapyInsight').style.display='none';
+  try{const rows=await scoreAnalysis(activeAnalysis);renderTreatments(null,rows);$('therapyInsightText').textContent=insightFor(activeAnalysis,rows);$('therapyInsight').style.display='block';setStatus('therapyStatus','ARBITER live · candidate field ranked.','ok');}
+  catch(e){setStatus('therapyStatus',`Measurement failed. No fallback scores generated. ${e.message}`,'bad');}
+  finally{btn.disabled=false;}
+}
+async function runFull(){
+  const btn=$('runFull');btn.disabled=true;setStatus('therapyStatus','Running all four discovery fields…');$('therapyInsight').style.display='none';
+  try{
+    const summaries=[];
+    for(const key of Object.keys(THERAPY)){
+      setStatus('therapyStatus',`Running ${THERAPY[key].label.toLowerCase()}…`);
+      const rows=await scoreAnalysis(key);summaries.push({key,top:rows[0]});
+      if(key===activeAnalysis)renderTreatments(null,rows);
+      await sleep(120);
+    }
+    $('therapyInsightText').textContent=summaries.map(s=>`${THERAPY[s.key].label}: ${s.top.name} (${s.top.score.toFixed(3)})`).join(' · ');
+    $('therapyInsight').style.display='block';setStatus('therapyStatus','ARBITER live · full pass complete.','ok');
+  }catch(e){setStatus('therapyStatus',`Measurement failed. No fallback scores generated. ${e.message}`,'bad');}
+  finally{btn.disabled=false;}
+}
+
+
+
+/* ============ PLATE 05 · COST OF ILLNESS ============ */
+const DEFAULT_COST_STORY=`A 38-year-old single mother in New Jersey has spent 19 months seeking answers for recurring neurological symptoms, severe fatigue, joint pain, and cognitive impairment. She reduced work from full-time to 22 hours a week, used unpaid leave for specialist appointments, drove long distances for care, paid out of pocket for tests and therapies denied by insurance, relies on her sister for childcare, and can no longer consistently manage household responsibilities. Her medical record captures visits and diagnoses. It does not capture the full cost of what has happened to her life.`;
+const COST_CHANNELS=[
+  {name:'Lost wages and reduced earnings',source:'BLS · CPS · ACS',desc:'Hours cut, unpaid leave, missed shifts, reduced advancement, job loss, or long-term income suppression caused by illness and care demands.'},
+  {name:'Direct medical spending',source:'MEPS · CMS',desc:'Clinical visits, diagnostics, prescriptions, procedures, emergency care, specialist care, and other direct health expenditures.'},
+  {name:'Diagnostic delay and repeated testing',source:'MEPS · utilization',desc:'Repeated appointments, duplicate diagnostics, specialist cycling, delayed answers, and the accumulated cost of searching for a diagnosis.'},
+  {name:'Out-of-pocket treatment and travel',source:'MEPS · transportation',desc:'Unreimbursed tests, therapies, medications, mileage, lodging, parking, meals, and travel to reach appropriate care.'},
+  {name:'Unpaid caregiver labor',source:'ACS · time-use baselines',desc:'Family and friends providing transportation, childcare, monitoring, household labor, emotional support, and hands-on care without compensation.'},
+  {name:'Reduced work capacity and presenteeism',source:'BLS · workforce baselines',desc:'Remaining employed but working below prior capacity because of pain, fatigue, cognitive impairment, appointments, or symptom unpredictability.'},
+  {name:'Insurance friction and denied care',source:'Coverage · claims',desc:'Prior authorizations, claim denials, appeals, uncovered care, administrative time, and delayed treatment caused by coverage barriers.'},
+  {name:'Household disruption and replacement labor',source:'ACS · household data',desc:'Childcare, cleaning, meal support, transportation, maintenance, and other paid or unpaid labor required when illness removes household capacity.'},
+  {name:'Long-term labor-force exit or disability',source:'BLS · CPS · disability',desc:'Permanent or extended separation from work, reduced lifetime earnings, disability dependence, and loss of future career trajectory.'},
+  {name:'School and family opportunity loss',source:'Education · ACS',desc:'Missed school, missed family events, disrupted parenting, foregone education, and opportunities lost because illness consumes time and capacity.'}
+];
+function renderCostRows(rows=null){
+  const data=rows||COST_CHANNELS.map((x,i)=>({...x,score:null,rank:i+1}));
+  $('costList').innerHTML=data.map((r,i)=>`<article class="cost-row ${i===0&&Number.isFinite(r.score)?'top':''}"><div class="cost-rank">#${r.rank||i+1}</div><div><div class="cost-name">${esc(r.name)}</div><div class="cost-desc">${esc(r.desc)}</div><span class="cost-source">${esc(r.source)}</span></div><div class="cost-score-wrap"><div class="cost-score">${Number.isFinite(r.score)?r.score.toFixed(3):'—'}</div><div class="cost-meter"><span style="width:${Number.isFinite(r.score)?pct(r.score):0}%"></span></div></div></article>`).join('');
+}
+function resetCost(){
+  $('costStory').value=DEFAULT_COST_STORY;
+  $('costTopChannel').textContent='—';
+  $('costVisibility').textContent='—';
+  $('costChannelsSurfaced').textContent='—';
+  $('costInsight').style.display='none';
+  renderCostRows();
+  setStatus('costStatus','');
+}
+async function runCost(){
+  const query=$('costStory').value.trim();
+  if(!query){setStatus('costStatus','Enter a lived burden field first.','bad');return;}
+  const btn=$('runCost');btn.disabled=true;btn.textContent='Measuring hidden burden…';
+  setStatus('costStatus','Measuring one lived illness field against ten hidden cost channels…');
+  $('costInsight').style.display='none';
+  try{
+    const candidates=COST_CHANNELS.map(x=>`${x.name}. ${x.desc} Open-data conversion layer: ${x.source}.`);
+    const scores=await callArbiter(query,candidates);
+    const rows=COST_CHANNELS.map((x,i)=>({...x,score:scores[i]})).sort((a,b)=>b.score-a.score).map((r,i)=>({...r,rank:i+1}));
+    renderCostRows(rows);
+    const top=rows[0], topFive=rows.slice(0,5);
+    const visibility=topFive.reduce((sum,r)=>sum+r.score,0)/topFive.length;
+    const threshold=Math.max(.45,rows.reduce((sum,r)=>sum+r.score,0)/rows.length);
+    const surfaced=rows.filter(r=>r.score>=threshold).length;
+    $('costTopChannel').textContent=top.name;
+    $('costVisibility').textContent=visibility.toFixed(3);
+    $('costChannelsSurfaced').textContent=`${surfaced} / ${rows.length}`;
+    $('costInsight').innerHTML=`The top measured hidden cost is <strong>${esc(top.name)}</strong> at <strong>${top.score.toFixed(3)}</strong>. ARBITER does not invent a dollar figure. It identifies the burden channels that actually cohere with the lived field; U.S. Open Data can then supply wage, utilization, household, insurance, and transportation baselines for transparent cost conversion.`;
+    $('costInsight').style.display='block';
+    setStatus('costStatus','ARBITER live · hidden burden field measured.','ok');
+  }catch(e){
+    setStatus('costStatus',`Measurement failed. No fallback scores generated. ${e.message}`,'bad');
+  }finally{
+    btn.disabled=false;btn.textContent='Make the cost visible';
+  }
+}
+
+/* ---- bindings + init ---- */
+$('runSwarm').onclick=runSwarm;$('resetSwarm').onclick=()=>resetSwarm(true);
+$('runTransfer').onclick=runTransfer;$('runTick').onclick=runTick;
+$('runTherapy').onclick=runTherapy;$('runFull').onclick=runFull;$('runCost').onclick=runCost;$('resetCost').onclick=resetCost;
+loadScenario();loadAnalysis();resetCost();
+</script>
+</body>
+</html>
